@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#00ff88">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ApexTrade">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>ApexTrade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#06080f;--bg2:#090c18;--bg3:#0d1220;--bg4:#111827;
+  --border:#1a2540;--border2:#243050;
+  --green:#00ff88;--green2:#00c853;--green-dim:rgba(0,255,136,0.12);
+  --red:#ff3355;--red2:#cc2244;--red-dim:rgba(255,51,85,0.12);
+  --gold:#ffd700;--gold-dim:rgba(255,215,0,0.1);
+  --blue:#4a9eff;--text:#c8d6f0;--muted:#4a6080;--dim:#2a3555;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monospace;}
+#app{display:flex;flex-direction:column;height:100%;padding-top:var(--safe-top);}
+
+/* HEADER */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;}
+.logo{font-family:'Orbitron',monospace;font-size:16px;font-weight:900;color:var(--green);letter-spacing:2px;}
+.logo span{color:var(--blue);}
+.live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.5s infinite;margin-right:5px;}
+.hdr-right{font-size:10px;color:var(--muted);text-align:right;}
+.hdr-right strong{color:var(--gold);}
+
+/* COIN STRIP */
+.coin-strip{display:flex;overflow-x:auto;gap:6px;padding:8px 12px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;scrollbar-width:none;}
+.coin-strip::-webkit-scrollbar{display:none;}
+.coin-chip{flex-shrink:0;padding:5px 10px;border-radius:20px;border:1px solid var(--border);background:var(--bg3);font-size:10px;cursor:pointer;transition:.15s;text-align:center;min-width:60px;}
+.coin-chip.active{border-color:var(--green);background:var(--green-dim);color:var(--green);}
+.coin-chip .csym{font-weight:700;font-size:11px;}
+.coin-chip .cprc{font-size:9px;color:var(--muted);}
+.coin-chip .csig{font-size:8px;font-weight:700;}
+.coin-chip .csig.L{color:var(--green);}
+.coin-chip .csig.S{color:var(--red);}
+.coin-chip .csig.W{color:var(--gold);}
+
+/* MAIN SCROLL AREA */
+.main{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px 12px;padding-bottom:calc(60px + var(--safe-bot));display:flex;flex-direction:column;gap:10px;scrollbar-width:none;}
+.main::-webkit-scrollbar{display:none;}
+
+/* PANELS */
+.panel{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px;}
+.panel-title{font-size:9px;color:var(--muted);letter-spacing:2px;margin-bottom:8px;}
+
+/* PRICE ROW */
+.price-row{display:flex;align-items:flex-end;justify-content:space-between;}
+.price-main{font-family:'Orbitron',monospace;font-size:26px;font-weight:900;color:var(--text);letter-spacing:1px;}
+.price-change{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:700;}
+.price-change.up{background:var(--green-dim);color:var(--green);}
+.price-change.dn{background:var(--red-dim);color:var(--red);}
+
+/* SIGNAL CARD */
+.sig-card{border-radius:10px;padding:14px;display:flex;align-items:center;justify-content:space-between;transition:.3s;}
+.sig-card.LONG{background:var(--green-dim);border:1px solid rgba(0,255,136,0.4);}
+.sig-card.SHORT{background:var(--red-dim);border:1px solid rgba(255,51,85,0.4);}
+.sig-card.BEKLE{background:var(--gold-dim);border:1px solid rgba(255,215,0,0.3);}
+.sig-label{font-size:9px;color:var(--muted);letter-spacing:2px;margin-bottom:4px;}
+.sig-type{font-family:'Orbitron',monospace;font-size:22px;font-weight:900;}
+.sig-type.LONG{color:var(--green);}
+.sig-type.SHORT{color:var(--red);}
+.sig-type.BEKLE{color:var(--gold);}
+.sig-reasons{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;}
+.sig-tag{font-size:8px;padding:2px 7px;border-radius:8px;background:rgba(255,255,255,0.05);color:var(--muted);}
+
+/* STRENGTH RING */
+.ring-wrap{position:relative;width:64px;height:64px;flex-shrink:0;}
+.ring-wrap svg{position:absolute;inset:0;transform:rotate(-90deg);}
+.ring-val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:13px;font-weight:900;}
+
+/* INDICATORS GRID */
+.ind-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.ind-box{background:var(--bg4);border:1px solid var(--border);border-radius:8px;padding:10px;}
+.ind-name{font-size:8px;color:var(--muted);letter-spacing:1px;margin-bottom:4px;}
+.ind-val{font-family:'Orbitron',monospace;font-size:16px;font-weight:900;}
+.ind-sub{font-size:8px;color:var(--muted);margin-top:3px;}
+.bar-wrap{height:4px;background:var(--bg2);border-radius:2px;margin-top:6px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:2px;transition:width .5s;}
+
+/* CANVAS CHART */
+canvas{width:100%;border-radius:8px;display:block;}
+
+/* LEVERAGE ROW */
+.lev-row{display:flex;gap:6px;flex-wrap:wrap;}
+.lev-btn{padding:5px 12px;border-radius:16px;border:1px solid var(--border);background:var(--bg4);font-family:inherit;font-size:10px;color:var(--muted);cursor:pointer;transition:.15s;}
+.lev-btn.active{border-color:var(--gold);color:var(--gold);background:var(--gold-dim);}
+
+/* TRADE BUTTONS */
+.trade-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.btn-long,.btn-short{padding:16px;border:none;border-radius:10px;font-family:'Orbitron',monospace;font-size:12px;font-weight:900;letter-spacing:1px;cursor:pointer;transition:.15s;active:scale(.97);}
+.btn-long{background:linear-gradient(135deg,var(--green2),var(--green));color:#001a0a;}
+.btn-short{background:linear-gradient(135deg,var(--red2),var(--red));color:#1a000a;}
+.btn-long:active,.btn-short:active{transform:scale(0.96);}
+
+/* POSITIONS */
+.pos-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;}
+.pos-card.profit{border-color:rgba(0,255,136,0.3);}
+.pos-card.loss{border-color:rgba(255,51,85,0.3);}
+.pos-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.pos-sym{font-weight:700;font-size:13px;}
+.pos-badge{font-size:9px;padding:2px 8px;border-radius:8px;font-weight:700;}
+.pos-badge.L{background:var(--green-dim);color:var(--green);}
+.pos-badge.S{background:var(--red-dim);color:var(--red);}
+.pos-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:9px;}
+.pos-item label{color:var(--muted);display:block;margin-bottom:2px;}
+.pos-pnl{font-family:'Orbitron',monospace;font-size:18px;font-weight:900;text-align:right;}
+.pos-pnl.up{color:var(--green);}
+.pos-pnl.dn{color:var(--red);}
+.pos-close-btn{width:100%;margin-top:10px;padding:8px;border:1px solid var(--border2);background:var(--bg4);border-radius:6px;color:var(--text);font-family:inherit;font-size:10px;cursor:pointer;}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);display:flex;padding-bottom:var(--safe-bot);z-index:100;}
+.bnav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px;cursor:pointer;border:none;background:none;color:var(--muted);font-family:inherit;font-size:8px;letter-spacing:1px;transition:.15s;gap:3px;}
+.bnav-btn.active{color:var(--green);}
+.bnav-icon{font-size:18px;line-height:1;}
+
+/* WARN */
+.warn{background:rgba(255,51,85,0.06);border:1px solid rgba(255,51,85,0.25);border-radius:8px;padding:10px;font-size:10px;color:#ff8899;}
+
+/* MINI CHART SVG */
+.mini-svg{display:block;}
+
+/* ANALYSIS PAGE */
+.ana-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+.ana-row:last-child{border-bottom:none;}
+.ana-sym{width:40px;font-weight:700;font-size:12px;}
+.ana-mini{flex:1;}
+.ana-price{font-size:10px;color:var(--muted);margin-top:2px;}
+.ana-sig{text-align:center;min-width:55px;}
+.ana-sig-val{font-family:'Orbitron',monospace;font-size:11px;font-weight:900;}
+.ana-pct{min-width:40px;text-align:right;font-family:'Orbitron',monospace;font-size:12px;font-weight:900;}
+
+/* INSTALL BANNER */
+.install-banner{background:rgba(74,158,255,0.1);border:1px solid rgba(74,158,255,0.3);border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:10px;color:var(--blue);}
+.install-banner button{margin-left:auto;padding:6px 12px;border-radius:16px;border:1px solid var(--blue);background:rgba(74,158,255,0.15);color:var(--blue);font-family:inherit;font-size:10px;cursor:pointer;white-space:nowrap;}
+
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+.fadein{animation:fadeIn .25s ease;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr">
+    <div>
+      <div class="logo">⚡APEX<span>TRADE</span></div>
+      <div style="font-size:9px;color:var(--muted);letter-spacing:1px;margin-top:1px;"><span class="live-dot"></span>CANLI SİNYAL</div>
+    </div>
+    <div class="hdr-right">
+      <div>Sermaye: <strong id="hdr-capital">$1,000</strong></div>
+      <div id="hdr-time" style="color:var(--muted);font-size:9px;"></div>
+    </div>
+  </div>
+
+  <div class="coin-strip" id="coin-strip"></div>
+
+  <div class="main" id="main-content"></div>
+
+  <nav class="bnav">
+    <button class="bnav-btn active" onclick="setTab('dashboard')" id="tab-dashboard">
+      <span class="bnav-icon">📊</span>PANEL
+    </button>
+    <button class="bnav-btn" onclick="setTab('positions')" id="tab-positions">
+      <span class="bnav-icon">💼</span>POZİSYON
+    </button>
+    <button class="bnav-btn" onclick="setTab('analysis')" id="tab-analysis">
+      <span class="bnav-icon">🔍</span>ANALİZ
+    </button>
+    <button class="bnav-btn" onclick="setTab('settings')" id="tab-settings">
+      <span class="bnav-icon">⚙️</span>AYARLAR
+    </button>
+  </nav>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────────
+const COINS = [
+  {id:'BTC',name:'Bitcoin',base:84000},
+  {id:'ETH',name:'Ethereum',base:3200},
+  {id:'SOL',name:'Solana',base:145},
+  {id:'BNB',name:'BNB',base:580},
+  {id:'XRP',name:'XRP',base:0.52},
+  {id:'AVAX',name:'Avalanche',base:38},
+];
+const LEVERAGES = [2,3,5,10,20,50,100];
+
+let state = {
+  tab: 'dashboard',
+  coin: 'BTC',
+  leverage: 10,
+  capital: 1000,
+  candles: {},
+  prices: {},
+  signals: {},
+  positions: [],
+  deferredPrompt: null,
+};
+
+// ─── MATH ─────────────────────────────────────────────────────────────────────
+function ema(arr, p) {
+  const k = 2/(p+1); let e = arr[0];
+  for(let i=1;i<arr.length;i++) e = arr[i]*k + e*(1-k);
+  return e;
+}
+function rsi(closes, p=14) {
+  if(closes.length < p+1) return 50;
+  let g=0,l=0;
+  for(let i=closes.length-p;i<closes.length;i++){
+    const d = closes[i]-closes[i-1];
+    if(d>0) g+=d; else l-=d;
+  }
+  return 100 - 100/(1+g/(l||1));
+}
+function macd(closes) {
+  if(closes.length<26) return {m:0,s:0,h:0};
+  const m = ema(closes.slice(-12),12) - ema(closes.slice(-26),26);
+  const s = m*0.85;
+  return {m, s, h:m-s};
+}
+function boll(closes, p=20) {
+  if(closes.length<p) return {u:0,mid:0,l:0};
+  const sl = closes.slice(-p);
+  const mean = sl.reduce((a,b)=>a+b,0)/p;
+  const std = Math.sqrt(sl.reduce((a,b)=>a+(b-mean)**2,0)/p);
+  return {u:mean+2*std, mid:mean, l:mean-2*std};
+}
+function signal(candles) {
+  const closes = candles.map(c=>c.close);
+  const R = rsi(closes), M = macd(closes), B = boll(closes);
+  const e9 = ema(closes.slice(-9),9), e21 = ema(closes.slice(-21),21);
+  let score = 0, reasons = [];
+  if(R<30){score+=2;reasons.push('RSI aşırı satım');}
+  else if(R<40){score+=1;reasons.push('RSI satım bölgesi');}
+  else if(R>70){score-=2;reasons.push('RSI aşırı alım');}
+  else if(R>60){score-=1;reasons.push('RSI alım bölgesi');}
+  if(M.h>0){score+=2;reasons.push('MACD yukarı');}
+  else{score-=2;reasons.push('MACD aşağı');}
+  if(e9>e21){score+=1;reasons.push('EMA yükseliş');}
+  else{score-=1;reasons.push('EMA düşüş');}
+  const last = closes[closes.length-1];
+  if(last<B.l){score+=2;reasons.push('BB alt bandı');}
+  else if(last>B.u){score-=2;reasons.push('BB üst bandı');}
+  const avgVol = candles.slice(-20).reduce((a,c)=>a+c.volume,0)/20;
+  if(candles[candles.length-1].volume > avgVol*1.4){score+=1;reasons.push('Yüksek hacim');}
+  const str = Math.min(Math.abs(score)/8,1);
+  const type = score>=3?'LONG':score<=-3?'SHORT':'BEKLE';
+  return {type,str,reasons,score,R,M,B};
+}
+function genCandles(base, n=60) {
+  let p = base, now = Date.now(), arr = [];
+  for(let i=n;i>=0;i--) {
+    const v = base*0.008, open=p, ch=(Math.random()-.48)*v, close=open+ch;
+    const high=Math.max(open,close)+Math.random()*v*.5;
+    const low=Math.min(open,close)-Math.random()*v*.5;
+    arr.push({time:now-i*60000,open,high,low,close,volume:Math.random()*800+200});
+    p=close;
+  }
+  return arr;
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+COINS.forEach(c => {
+  state.candles[c.id] = genCandles(c.base);
+  state.prices[c.id] = c.base;
+  state.signals[c.id] = signal(state.candles[c.id]);
+});
+
+// ─── TICK ─────────────────────────────────────────────────────────────────────
+setInterval(() => {
+  COINS.forEach(coin => {
+    const arr = state.candles[coin.id];
+    if(!arr.length) return;
+    const last = arr[arr.length-1];
+    const v = coin.base*0.003;
+    const close = last.close + (Math.random()-.48)*v;
+    const high = Math.max(last.high, close+Math.random()*v*.3);
+    const low = Math.min(last.low, close-Math.random()*v*.3);
+    const nw = {...last,close,high,low,volume:Math.random()*700+300};
+    const ns = [...arr.slice(-59), nw];
+    state.candles[coin.id] = ns;
+    state.prices[coin.id] = close;
+    state.signals[coin.id] = signal(ns);
+  });
+  // update positions PnL
+  state.positions = state.positions.map(pos => {
+    const cur = state.prices[pos.symbol] || pos.entry;
+    const diff = cur - pos.entry;
+    const pnl = pos.type==='LONG' ? diff*pos.size*pos.lev : -diff*pos.size*pos.lev;
+    return {...pos, cur, pnl, pnlPct:(pnl/pos.margin)*100};
+  });
+  render();
+  updateCoinStrip();
+  updateTime();
+}, 2000);
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function setTab(t) {
+  state.tab = t;
+  document.querySelectorAll('.bnav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+t)?.classList.add('active');
+  render();
+}
+
+function render() {
+  const el = document.getElementById('main-content');
+  if(state.tab==='dashboard') el.innerHTML = renderDashboard();
+  else if(state.tab==='positions') el.innerHTML = renderPositions();
+  else if(state.tab==='analysis') el.innerHTML = renderAnalysis();
+  else if(state.tab==='settings') el.innerHTML = renderSettings();
+  el.classList.remove('fadein'); void el.offsetWidth; el.classList.add('fadein');
+
+  // draw canvas after render
+  if(state.tab==='dashboard') drawChart();
+  // bind events
+  bindEvents();
+}
+
+function renderDashboard() {
+  const coin = state.coin;
+  const price = state.prices[coin] || 0;
+  const sig = state.signals[coin] || {type:'BEKLE',str:0,reasons:[],R:50,M:{m:0,s:0,h:0},B:{u:0,mid:0,l:0}};
+  const sigC = sig.type==='LONG'?'#00ff88':sig.type==='SHORT'?'#ff3355':'#ffd700';
+  const pct = ((price - (state.candles[coin]?.[0]?.close||price))/price*100).toFixed(2);
+  const up = pct>=0;
+  const rsiC = sig.R<30?'var(--green)':sig.R>70?'var(--red)':'var(--text)';
+  const macdC = sig.M.h>0?'var(--green)':'var(--red)';
+  const installBtn = state.deferredPrompt ? `<div class="install-banner"><span>📲 Ana ekrana ekle!</span><button onclick="installPWA()">Yükle</button></div>` : '';
+  return `
+  ${installBtn}
+  <div class="panel">
+    <div class="panel-title">${coin}/USDT · MARJİN</div>
+    <div class="price-row">
+      <div class="price-main">$${fmtPrice(price)}</div>
+      <div class="price-change ${up?'up':'dn'}">${up?'+':''}${pct}%</div>
+    </div>
+    <div style="font-size:9px;color:var(--muted);margin-top:4px;">BB: ${fmtPrice(sig.B.l)} — ${fmtPrice(sig.B.u)}</div>
+  </div>
+
+  <div class="sig-card ${sig.type}">
+    <div>
+      <div class="sig-label">SİNYAL</div>
+      <div class="sig-type ${sig.type}">${sig.type==='LONG'?'📈 LONG':sig.type==='SHORT'?'📉 SHORT':'⏳ BEKLE'}</div>
+      <div class="sig-reasons">${sig.reasons.map(r=>`<span class="sig-tag">${r}</span>`).join('')}</div>
+    </div>
+    <div class="ring-wrap">
+      <svg viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6"/>
+        <circle cx="32" cy="32" r="26" fill="none" stroke="${sigC}" stroke-width="6"
+          stroke-dasharray="${2*Math.PI*26*sig.str} ${2*Math.PI*26*(1-sig.str)}"
+          stroke-linecap="round"/>
+      </svg>
+      <div class="ring-val" style="color:${sigC}">${Math.round(sig.str*100)}%</div>
+    </div>
+  </div>
+
+  <div class="panel" style="padding:10px;">
+    <div class="panel-title">MUM GRAFİĞİ (1D)</div>
+    <canvas id="chart" height="160"></canvas>
+  </div>
+
+  <div class="ind-grid">
+    <div class="ind-box">
+      <div class="ind-name">RSI (14)</div>
+      <div class="ind-val" style="color:${rsiC}">${sig.R.toFixed(1)}</div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:${sig.R}%;background:${rsiC}"></div></div>
+      <div class="ind-sub">${sig.R<30?'AŞIRI SATIM':sig.R>70?'AŞIRI ALIM':'NÖTR'}</div>
+    </div>
+    <div class="ind-box">
+      <div class="ind-name">MACD</div>
+      <div class="ind-val" style="color:${macdC}">${sig.M.h>0?'+':''}${sig.M.h.toFixed(2)}</div>
+      <div class="ind-sub" style="color:${macdC}">${sig.M.h>0?'↑ YÜKSELİŞ':'↓ DÜŞÜŞ'}</div>
+    </div>
+    <div class="ind-box">
+      <div class="ind-name">KALDIRAÇ</div>
+      <div class="ind-val" style="color:var(--gold)">${state.leverage}x</div>
+      <div class="ind-sub">Liq: %${(100/state.leverage).toFixed(1)}</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">KALDIRAÇ SEÇİMİ</div>
+    <div class="lev-row">
+      ${LEVERAGES.map(l=>`<button class="lev-btn${state.leverage===l?' active':''}" onclick="setLev(${l})">${l}x</button>`).join('')}
+    </div>
+  </div>
+
+  <div style="padding:2px 0;">
+    <div class="trade-row">
+      <button class="btn-long" onclick="openPos('LONG')">📈 LONG ${state.leverage}x</button>
+      <button class="btn-short" onclick="openPos('SHORT')">📉 SHORT ${state.leverage}x</button>
+    </div>
+  </div>
+
+  <div class="panel" style="font-size:9px;">
+    <div class="panel-title">POZİSYON HESABİ</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;color:var(--muted);">
+      <div>Marjin: <span style="color:var(--text)">$${(state.capital*.1).toFixed(0)}</span></div>
+      <div>Pozisyon: <span style="color:var(--text)">$${(state.capital*.1*state.leverage).toFixed(0)}</span></div>
+      <div>TP hedef: <span style="color:var(--green)">+%${(2*Math.min(state.leverage/10,3)).toFixed(1)}</span></div>
+      <div>SL mesafe: <span style="color:var(--red)">-%1.0</span></div>
+    </div>
+  </div>
+
+  ${state.leverage>=20?`<div class="warn">⚠️ ${state.leverage}x kaldıraç: Sadece %${(100/state.leverage).toFixed(1)} fiyat hareketi likidasyona yol açar!</div>`:''}
+  `;
+}
+
+function renderPositions() {
+  if(!state.positions.length) return `
+    <div class="panel" style="text-align:center;padding:40px 20px;">
+      <div style="font-size:32px;margin-bottom:12px;">📊</div>
+      <div style="color:var(--muted);font-size:12px;">Açık pozisyon yok.</div>
+      <div style="color:var(--dim);font-size:10px;margin-top:6px;">Panel sekmesinden işlem açabilirsin.</div>
+    </div>`;
+  return state.positions.map(pos => {
+    const up = pos.pnl>=0;
+    return `<div class="pos-card ${up?'profit':'loss'}">
+      <div class="pos-head">
+        <div>
+          <span class="pos-sym">${pos.symbol}/USDT</span>
+          <span class="pos-badge ${pos.type==='LONG'?'L':'S'}" style="margin-left:6px;">${pos.type} ${pos.lev}x</span>
+        </div>
+        <div>
+          <div class="pos-pnl ${up?'up':'dn'}">${up?'+':''}$${pos.pnl.toFixed(2)}</div>
+          <div style="font-size:9px;text-align:right;color:${up?'var(--green)':'var(--red)'}">${up?'+':''}${pos.pnlPct?.toFixed(2)}%</div>
+        </div>
+      </div>
+      <div class="pos-grid">
+        <div class="pos-item"><label>GİRİŞ</label>${fmtPrice(pos.entry)}</div>
+        <div class="pos-item"><label>GÜNCEL</label>${fmtPrice(pos.cur||pos.entry)}</div>
+        <div class="pos-item"><label style="color:var(--green)">TP</label><span style="color:var(--green)">${fmtPrice(pos.tp)}</span></div>
+        <div class="pos-item"><label style="color:var(--red)">SL</label><span style="color:var(--red)">${fmtPrice(pos.sl)}</span></div>
+      </div>
+      <div style="font-size:9px;color:#ff8844;margin-top:6px;">⚡ Likit: $${fmtPrice(pos.liq)}</div>
+      <button class="pos-close-btn" onclick="closePos(${pos.id})">✕ POZİSYONU KAPAT</button>
+    </div>`;
+  }).join('');
+}
+
+function renderAnalysis() {
+  return `<div class="panel">
+    <div class="panel-title">TÜM PARİTE SİNYALLERİ</div>
+    ${COINS.map(coin => {
+      const sig = state.signals[coin.id] || {type:'BEKLE',str:0,R:50};
+      const price = state.prices[coin.id] || coin.base;
+      const sigC = sig.type==='LONG'?'var(--green)':sig.type==='SHORT'?'var(--red)':'var(--gold)';
+      const candles = state.candles[coin.id]||[];
+      const mini = miniSVG(candles, 100, 30);
+      return `<div class="ana-row" onclick="state.coin='${coin.id}';setTab('dashboard')" style="cursor:pointer;">
+        <div class="ana-sym">${coin.id}</div>
+        <div class="ana-mini">${mini}<div class="ana-price">$${fmtPrice(price)}</div></div>
+        <div class="ana-sig">
+          <div class="ana-sig-val" style="color:${sigC}">${sig.type}</div>
+          <div style="font-size:8px;color:var(--muted)">RSI ${sig.R?.toFixed(0)}</div>
+        </div>
+        <div class="ana-pct" style="color:${sigC}">${Math.round(sig.str*100)}%</div>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="panel">
+    <div class="panel-title">STRATEJİ KILAVUZU</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:10px;">
+      ${[
+        {t:'LONG Şartları',c:'var(--green)',items:['RSI < 35','MACD pozitif','EMA yükseliş','BB alt band']},
+        {t:'SHORT Şartları',c:'var(--red)',items:['RSI > 65','MACD negatif','EMA düşüş','BB üst band']},
+        {t:'Risk Yönetimi',c:'var(--gold)',items:['%10 marjin','%1 stop-loss','%2+ take-profit','Max 20x önerilir']},
+        {t:'Dikkat',c:'#ff8844',items:['Likidasyona dikkat','Haberleri takip et','Gece az pozisyon','Çeşitlendir']},
+      ].map(s=>`<div style="background:var(--bg4);border-radius:8px;padding:10px;">
+        <div style="color:${s.c};font-weight:700;margin-bottom:6px;">${s.t}</div>
+        ${s.items.map(i=>`<div style="color:var(--muted);">· ${i}</div>`).join('')}
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderSettings() {
+  return `
+  <div class="panel">
+    <div class="panel-title">AYARLAR</div>
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div>
+        <div style="font-size:10px;color:var(--muted);margin-bottom:6px;">SERMAYENİZ ($)</div>
+        <input type="number" id="cap-input" value="${state.capital}"
+          style="width:100%;background:var(--bg4);border:1px solid var(--border2);border-radius:6px;color:var(--gold);font-family:inherit;font-size:14px;padding:10px;outline:none;"
+          oninput="state.capital=+this.value;document.getElementById('hdr-capital').textContent='$'+this.value.toLocaleString();">
+      </div>
+      <div>
+        <div style="font-size:10px;color:var(--muted);margin-bottom:6px;">VARSAYILAN KALDIRAÇ</div>
+        <div class="lev-row">
+          ${LEVERAGES.map(l=>`<button class="lev-btn${state.leverage===l?' active':''}" onclick="setLev(${l})">${l}x</button>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">UYGULAMA HAKKINDA</div>
+    <div style="font-size:10px;color:var(--muted);line-height:1.8;">
+      <div>Versiyon: <span style="color:var(--text)">2.4.0</span></div>
+      <div>Güncelleme: <span style="color:var(--text)">Her 2 saniye</span></div>
+      <div>Göstergeler: <span style="color:var(--text)">RSI, MACD, EMA, Bollinger</span></div>
+      <div>Platform: <span style="color:var(--text)">PWA (Offline Destekli)</span></div>
+    </div>
+  </div>
+  ${state.deferredPrompt?`<div class="install-banner"><span>📲 Ana ekrana ekle — APK gibi çalışır!</span><button onclick="installPWA()">Yükle</button></div>`:''}
+  <div class="warn" style="margin-top:4px;">⚠️ Bu uygulama simülasyon amaçlıdır. Gerçek finansal tavsiye değildir. Kripto yatırımları yüksek risk içerir.</div>
+  `;
+}
+
+// ─── CHART ────────────────────────────────────────────────────────────────────
+function drawChart() {
+  const canvas = document.getElementById('chart');
+  if(!canvas) return;
+  const DPR = window.devicePixelRatio||1;
+  const W = canvas.offsetWidth * DPR;
+  const H = 160 * DPR;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(DPR,DPR);
+  const w = canvas.offsetWidth, h = 160;
+  const candles = state.candles[state.coin]||[];
+  if(!candles.length) return;
+  ctx.fillStyle='#06080f'; ctx.fillRect(0,0,w,h);
+  const highs=candles.map(c=>c.high), lows=candles.map(c=>c.low);
+  const maxP=Math.max(...highs), minP=Math.min(...lows);
+  const range=maxP-minP||1;
+  const pad=8, cw=Math.max(2,w/candles.length-1);
+  const toY=p=>pad+(maxP-p)/range*(h-pad*2);
+  // grid
+  ctx.strokeStyle='#111827'; ctx.lineWidth=1;
+  [0,1,2,3,4].forEach(i=>{const y=pad+i/4*(h-pad*2);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();});
+  candles.forEach((c,i)=>{
+    const x=(i/candles.length)*w+cw/2;
+    const bull=c.close>=c.open;
+    const col=bull?'#00ff88':'#ff3355';
+    ctx.strokeStyle=col; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x,toY(c.high)); ctx.lineTo(x,toY(c.low)); ctx.stroke();
+    ctx.fillStyle=bull?'rgba(0,255,136,0.4)':'rgba(255,51,85,0.4)';
+    const top=toY(Math.max(c.open,c.close)), bot=toY(Math.min(c.open,c.close));
+    ctx.fillRect(x-cw/2,top,cw,Math.max(1,bot-top));
+  });
+  // current price line
+  const lastC=candles[candles.length-1].close;
+  ctx.strokeStyle='rgba(255,215,0,0.5)'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(0,toY(lastC)); ctx.lineTo(w,toY(lastC)); ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+// ─── MINI SVG ─────────────────────────────────────────────────────────────────
+function miniSVG(candles, w, h) {
+  if(!candles.length) return '';
+  const closes=candles.map(c=>c.close);
+  const mn=Math.min(...closes), mx=Math.max(...closes), range=mx-mn||1;
+  const pts=closes.map((c,i)=>`${i/(closes.length-1)*w},${h-(c-mn)/range*h}`).join(' ');
+  const up=closes[closes.length-1]>closes[0];
+  return `<svg width="${w}" height="${h}" class="mini-svg"><polyline points="${pts}" fill="none" stroke="${up?'#00ff88':'#ff3355'}" stroke-width="1.5"/></svg>`;
+}
+
+// ─── ACTIONS ──────────────────────────────────────────────────────────────────
+function setLev(l) { state.leverage=l; render(); }
+function openPos(type) {
+  const price = state.prices[state.coin];
+  const margin = state.capital * 0.1;
+  const size = (margin * state.leverage) / price;
+  const liqDist = price / state.leverage;
+  const liq = type==='LONG' ? price-liqDist : price+liqDist;
+  const tp = type==='LONG' ? price*(1+0.02*Math.min(state.leverage/10,3)) : price*(1-0.02*Math.min(state.leverage/10,3));
+  const sl = type==='LONG' ? price*0.99 : price*1.01;
+  state.positions.push({
+    id:Date.now(), symbol:state.coin, type, entry:price, cur:price,
+    size, margin, lev:state.leverage, liq, tp, sl, pnl:0, pnlPct:0,
+    time:new Date().toLocaleTimeString('tr-TR')
+  });
+  setTab('positions');
+}
+function closePos(id) { state.positions=state.positions.filter(p=>p.id!==id); render(); }
+
+// ─── COIN STRIP ───────────────────────────────────────────────────────────────
+function updateCoinStrip() {
+  const strip = document.getElementById('coin-strip');
+  if(!strip) return;
+  strip.innerHTML = COINS.map(coin=>{
+    const sig = state.signals[coin.id]||{type:'BEKLE'};
+    const price = state.prices[coin.id]||coin.base;
+    return `<div class="coin-chip${state.coin===coin.id?' active':''}" onclick="state.coin='${coin.id}';setTab('dashboard')">
+      <div class="csym">${coin.id}</div>
+      <div class="cprc">$${fmtPrice(price)}</div>
+      <div class="csig ${sig.type[0]}">${sig.type}</div>
+    </div>`;
+  }).join('');
+}
+
+function updateTime() {
+  const el=document.getElementById('hdr-time');
+  if(el) el.textContent=new Date().toLocaleTimeString('tr-TR');
+}
+
+// ─── UTILS ────────────────────────────────────────────────────────────────────
+function fmtPrice(p) {
+  if(!p&&p!==0) return '—';
+  if(p>=1000) return p.toLocaleString('en-US',{maximumFractionDigits:0});
+  if(p>=1) return p.toFixed(2);
+  return p.toFixed(4);
+}
+
+function bindEvents() {
+  // already using onclick in HTML; nothing extra needed
+}
+
+// ─── PWA INSTALL ──────────────────────────────────────────────────────────────
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  state.deferredPrompt = e;
+});
+function installPWA() {
+  if(!state.deferredPrompt) return;
+  state.deferredPrompt.prompt();
+  state.deferredPrompt.userChoice.then(()=>{ state.deferredPrompt=null; render(); });
+}
+
+// ─── SERVICE WORKER ───────────────────────────────────────────────────────────
+if('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+// ─── START ────────────────────────────────────────────────────────────────────
+updateCoinStrip();
+updateTime();
+render();
+</script>
+</body>
+</html>
